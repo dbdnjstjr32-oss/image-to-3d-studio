@@ -1,0 +1,26 @@
+services:
+  img23d:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      # args:
+      #   WITH_HUNYUAN: "0"      # trim the image to TRELLIS.2 only
+    image: img23d:latest
+    container_name: img23d
+    restart: unless-stopped
+    ports:
+      - "8420:8420"
+    volumes:
+      # Jobs, uploads, generated meshes, and model weights persist here.
+      - ../data:/data
+    environment:
+      I23D_HOST: 0.0.0.0
+      I23D_PORT: "8420"
+    shm_size: "8gb"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

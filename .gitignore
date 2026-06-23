@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+envs/
+
+# Project data (uploads, generated models, weights, job database)
+data/
+
+# Third-party model repositories (cloned by install scripts)
+third_party/
+
+# Hugging Face cache (if redirected here)
+hf_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Test artifacts
+.pytest_cache/
+*.log
+
+# Heavy local test weights
+test_weights/

@@ -1,0 +1,8 @@
+{
+  "_class_name": "TripoSGPipeline",
+  "_diffusers_version": "0.30.3",
+  "scheduler": [
+    "triposg.schedulers.scheduling_rectified_flow",
+    "RectifiedFlowScheduler"
+  ]
+}

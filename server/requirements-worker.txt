@@ -1,0 +1,22 @@
+# Shared pipeline dependencies.
+# These must be installed in EVERY Python environment that runs jobs,
+# including dedicated per-adapter environments (envs/<adapter>/).
+# The model-specific heavy dependencies (torch, diffusers, custom CUDA ops...)
+# are installed separately by the install scripts / Dockerfile.
+
+numpy>=1.24
+pillow>=10.0
+trimesh>=4.4
+networkx>=3.0          # required by trimesh hole filling / graph ops
+scipy>=1.10            # required by several trimesh operations
+lxml>=5.0              # trimesh 3MF reading (export validation round-trip)
+fast-simplification>=0.1.7   # quadric decimation (binary wheels for win/linux)
+pymeshfix>=0.16        # watertight repair (MeshFix) — print-ready meshes
+pymeshlab>=2022.2      # isotropic remeshing (optional at runtime, large wheel)
+pyyaml>=6.0
+rembg[cpu]>=2.0.57     # background removal (u2net/birefnet via onnxruntime)
+huggingface_hub>=0.23  # weight pre-download support
+
+# Optional — STEP export (faceted B-rep via OpenCascade). Uncomment or
+# install manually; without it the STEP endpoint returns 501 with a hint.
+# cadquery-ocp>=7.7

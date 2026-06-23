@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image → 3D Studio</title>
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.165.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.165.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<header>
+  <h1>Image&nbsp;→&nbsp;3D Studio</h1>
+  <div id="gpu-status" class="muted">checking GPU…</div>
+</header>
+
+<main>
+  <!-- ===================== left: new job ===================== -->
+  <section class="panel" id="create-panel">
+    <h2>New generation</h2>
+
+    <div id="dropzone">
+      <p><strong>Drop 1–32 images here</strong> or click to browse</p>
+      <p class="muted">Multiple angles of the same object improve results.<br>
+         PNG / JPEG / WebP</p>
+      <input type="file" id="file-input" accept="image/png,image/jpeg,image/webp" multiple hidden>
+    </div>
+
+    <ul id="thumbs"></ul>
+
+    <label class="field">
+      <span>Model</span>
+      <select id="model-select"></select>
+    </label>
+    <div id="model-info" class="muted small"></div>
+
+    <div class="grid2">
+      <label class="field">
+        <span>Quality</span>
+        <select id="quality">
+          <option value="draft">Draft (fast)</option>
+          <option value="standard">Standard</option>
+          <option value="max" selected>Maximum</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Seed (0 = random)</span>
+        <input type="number" id="seed" value="0" min="0">
+      </label>
+      <label class="field checkbox">
+        <input type="checkbox" id="texture" checked>
+        <span>Generate texture</span>
+      </label>
+      <label class="field checkbox">
+        <input type="checkbox" id="remove-bg" checked>
+        <span>Remove background</span>
+      </label>
+      <label class="field checkbox">
+        <input type="checkbox" id="align" checked>
+        <span>Align images</span>
+      </label>
+      <label class="field checkbox">
+        <input type="checkbox" id="repair" checked>
+        <span>Watertight repair</span>
+      </label>
+      <label class="field">
+        <span>Remeshing</span>
+        <select id="remesh">
+          <option value="off" selected>Off</option>
+          <option value="isotropic">Isotropic</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Target faces (0 = native)</span>
+        <input type="number" id="target-faces" value="0" min="0" step="10000">
+      </label>
+    </div>
+
+    <button id="generate-btn" disabled>Generate 3D model</button>
+    <div id="create-error" class="error"></div>
+  </section>
+
+  <!-- ===================== middle: jobs ===================== -->
+  <section class="panel" id="jobs-panel">
+    <h2>Jobs</h2>
+    <ul id="job-list"></ul>
+  </section>
+
+  <!-- ===================== right: result ===================== -->
+  <section class="panel" id="result-panel">
+    <h2>Result <span id="result-job-id" class="muted small"></span></h2>
+    <div id="viewer-wrap">
+      <div id="viewer"></div>
+      <div id="viewer-placeholder" class="muted">Select a completed job to preview.</div>
+      <div id="viewer-tools">
+        <button id="btn-wireframe" title="toggle wireframe">◳ wire</button>
+        <button id="btn-rotate" title="toggle auto-rotate">⟳ spin</button>
+      </div>
+    </div>
+
+    <div id="validation-box" style="display:none">
+      <h3>Printability <span id="validation-verdict"></span></h3>
+      <ul id="validation-checks"></ul>
+      <div id="validation-warnings" class="muted small"></div>
+    </div>
+
+    <div id="export-row" style="display:none">
+      <label class="field inline">
+        <span>Size (mm, longest side — STL/3MF/STEP)</span>
+        <input type="number" id="size-mm" value="100" min="1" step="10">
+      </label>
+      <div class="export-buttons">
+        <button data-fmt="glb">GLB</button>
+        <button data-fmt="obj">OBJ</button>
+        <button data-fmt="stl">STL</button>
+        <button data-fmt="3mf">3MF</button>
+        <button data-fmt="step" title="faceted STEP — needs OpenCascade backend">STEP</button>
+      </div>
+      <div id="export-error" class="error"></div>
+    </div>
+
+    <details id="log-details">
+      <summary>Job log</summary>
+      <pre id="job-log"></pre>
+    </details>
+  </section>
+</main>
+
+<script type="module" src="/viewer.js"></script>
+<script src="/app.js" defer></script>
+</body>
+</html>

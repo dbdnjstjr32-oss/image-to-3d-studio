@@ -1,0 +1,9 @@
+# Web server dependencies (the lightweight "control plane").
+# Model inference runs in worker subprocesses which may use their own envs;
+# see requirements-worker.txt for the shared pipeline dependencies.
+
+-r requirements-worker.txt
+
+fastapi>=0.111
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9

@@ -1,0 +1,94 @@
+# ---------------------------------------------------------------------------
+# Model adapter registry.
+#
+# Tuned for the primary deployment target: RTX 5070 (Blackwell) with 8 GB
+# VRAM. Backends that need more VRAM stay registered (the architecture is
+# upgrade-ready) but are not the default.
+#
+# Each entry wires a generation backend into the service. To add a new model:
+#   1. Write an adapter class in server/adapters/ implementing BaseAdapter.
+#   2. Add an entry here. Restart the server. Done.
+#
+# Fields:
+#   id        unique identifier used by the API and the web UI
+#   class     "module.path:ClassName" of the adapter
+#   enabled   show/hide in the API without deleting the entry
+#   default   pre-selected model in the web UI (first default wins)
+#   python    OPTIONAL absolute path to a python executable. When set, jobs
+#             for this adapter run in that interpreter (dedicated venv/conda
+#             env), which is how conflicting model dependencies are isolated.
+#             null = use the same environment as the server.
+#   settings  free-form dict passed to the adapter constructor.
+# ---------------------------------------------------------------------------
+
+adapters:
+
+  # ---- DEFAULT on 8 GB: VAST TripoSG (MIT) -------------------------------
+  # High-fidelity geometry in fp16 within ~8 GB. No texture stage — ideal
+  # for the print-oriented STL/3MF/STEP workflow.
+  - id: triposg
+    class: adapters.triposg:TripoSGAdapter
+    enabled: true
+    default: false
+    python: C:\Users\dbdnj\Desktop\이미지  투3d\envs\triposg\Scripts\python.exe
+    settings:
+      repo_dir: third_party/TripoSG
+      model_id: VAST-AI/TripoSG
+      steps: { draft: 50, standard: 80, max: 150 }
+      guidance_scale: 7.0
+
+  # ---- Multi-view on 8 GB: Hunyuan3D-2mv (mini variant) ------------------
+  # Labeled front/back/left/right photos. The mini DiT (~0.6B) fits in
+  # ~5-6 GB; remove `subfolder` for the full model on a bigger GPU.
+  # Texture painting needs ~21 GB — keep "Generate texture" off on 8 GB.
+  # License: Tencent Hunyuan community license (territorial restrictions —
+  # verify for your jurisdiction).
+  - id: hunyuan3d2mv
+    class: adapters.hunyuan3d2mv:Hunyuan3D2MVAdapter
+    enabled: true
+    default: true
+    python: C:\Users\dbdnj\Desktop\이미지  투3d\envs\hunyuan3d2mv\Scripts\python.exe
+    settings:
+      repo_dir: third_party/Hunyuan3D-2
+      shape_model_id: tencent/Hunyuan3D-2mv
+      subfolder: hunyuan3d-dit-v2-mv   # Renamed by Tencent, 4.6GB, 8 GB-friendly
+      paint_model_id: tencent/Hunyuan3D-2
+      steps: { draft: 30, standard: 50, max: 75 }
+
+  # ---- Bigger-GPU upgrades (kept registered, not default) ----------------
+
+  # Microsoft TRELLIS.2 (MIT) — best overall quality, multi-image
+  # conditioning, PBR textures. Needs >=16 GB VRAM and Linux/WSL2/Docker;
+  # does NOT fit on 8 GB. Enable as default when running on bigger hardware.
+  - id: trellis2
+    class: adapters.trellis2:Trellis2Adapter
+    enabled: true
+    python: null            # e.g. /opt/envs/trellis2/bin/python
+    settings:
+      repo_dir: third_party/TRELLIS.2
+      model_id: microsoft/TRELLIS.2-4B
+      max_condition_views: 8       # diverse subset auto-selected from uploads
+      resolution: { draft: 512, standard: 1024, max: 1536 }
+      decimation_target: { draft: 200000, standard: 500000, max: 1000000 }
+      texture_size: { draft: 1024, standard: 2048, max: 4096 }
+      attn_backend: flash-attn     # "xformers" if flash-attn lacks your arch
+
+  # Tencent Hunyuan3D-2.1 — best PBR texture painting. Shape ~10 GB,
+  # paint ~21 GB; both beyond 8 GB. Same license caveat as 2mv.
+  - id: hunyuan3d21
+    class: adapters.hunyuan3d21:Hunyuan3D21Adapter
+    enabled: true
+    python: null
+    settings:
+      repo_dir: third_party/Hunyuan3D-2.1
+      shape_model_id: tencent/Hunyuan3D-2.1
+      paint_max_num_view: { draft: 6, standard: 6, max: 9 }
+      paint_resolution: { draft: 512, standard: 512, max: 768 }
+      steps: { draft: 30, standard: 50, max: 75 }
+
+  # ---- Mock adapter: CPU-only end-to-end test ----------------------------
+  - id: mock
+    class: adapters.mock:MockAdapter
+    enabled: true
+    python: null
+    settings: {}
