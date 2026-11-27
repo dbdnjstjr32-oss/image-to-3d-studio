@@ -13,6 +13,25 @@ photos ──▶ matting + alignment ──▶ generation backend ──▶ repa
              auto-selection)
 ```
 
+<div align="center">
+
+<img src="docs/media/demo.gif" alt="Image to 3D Studio 메시 생성 및 3D 뷰어 데모" width="100%" />
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/media/studio_idle.png" alt="이미지 업로드 및 모델·옵션 선택" width="100%" /><br/>
+      <sub><b>이미지 업로드 · 모델/품질/리메싱 설정</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/media/studio_3d.png" alt="생성된 3D 메시 프리뷰 및 프린트 검증" width="100%" /><br/>
+      <sub><b>Three.js 3D 뷰어 · Watertight 출력 검증 · STL/3MF/STEP</b></sub>
+    </td>
+  </tr>
+</table>
+
+</div>
+
 ## Model stack
 
 Tuned for the primary deployment target: **RTX 5070 (Blackwell) / 8 GB VRAM**.
